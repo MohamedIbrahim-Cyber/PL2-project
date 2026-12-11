@@ -1,0 +1,232 @@
+/*
+ FileManager shrouk
+*/
+
+import java.io.*;
+import java.time.LocalDate;
+import java.util.ArrayList;
+
+public class FileManager {
+
+    // File names
+    private static final String USERS_FILE = "users.txt";
+    private static final String PRODUCTS_FILE = "products.txt";
+    private static final String CATEGORIES_FILE = "categories.txt";
+    private static final String ORDERS_FILE = "orders.txt";
+    private static final String CARTS_FILE = "carts.txt";
+
+    //  Users
+
+    // Load all users from the file
+    // The first word decide which user type to create
+    public static ArrayList<User> loadUsers() {
+        ArrayList<User> users = new ArrayList<>();
+        try (BufferedReader reader = new BufferedReader(new FileReader(USERS_FILE))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (line.trim().isEmpty()) continue;
+                String[] p = line.split(",");
+                if (p[0].equals("ADMIN")) {
+                    users.add(new Admin(p[1], p[2], p[3], p[4]));
+                } else if (p[0].equals("EMPLOYEE")) {
+                    users.add(new Employee(p[1], p[2], p[3], p[4]));
+                } else if (p[0].equals("CUSTOMER")) {
+                    users.add(new Customer(p[1], p[2], p[3], p[4], p[5], p[6]));
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("Error loading users");
+        }
+        return users;
+    }
+
+    // Save all users to the file
+    // Each user uses its own toFileLine() method
+    public static void saveUsers(ArrayList<User> users) {
+        try (PrintWriter writer = new PrintWriter(new FileWriter(USERS_FILE))) {
+            for (User u : users) {
+                writer.println(u.toFileLine());
+            }
+        } catch (IOException e) {
+            System.out.println("Error saving users");
+        }
+    }
+
+    //  Products
+    // Load all products from the file
+    public static ArrayList<Product> loadProducts() {
+        ArrayList<Product> products = new ArrayList<>();
+        try (BufferedReader reader = new BufferedReader(new FileReader(PRODUCTS_FILE))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (line.trim().isEmpty()) continue;
+                String[] p = line.split(",");
+                products.add(new Product(p[0], p[1], p[2],
+                        Double.parseDouble(p[3]),
+                        Integer.parseInt(p[4]),
+                        p[5]));
+            }
+        } catch (IOException e) {
+            System.out.println("Error loading products");
+        }
+        return products;
+    }
+    // Save all products to the file
+    public static void saveProducts(ArrayList<Product> products) {
+        try (PrintWriter writer = new PrintWriter(new FileWriter(PRODUCTS_FILE))) {
+            for (Product p : products) {
+                writer.println(p.toFileLine());
+            }
+        } catch (IOException e) {
+            System.out.println("Error saving products");
+        }
+    }
+
+    //  Categories
+
+    public static ArrayList<Category> loadCategories() {
+        ArrayList<Category> categories = new ArrayList<>();
+        try (BufferedReader reader = new BufferedReader(new FileReader(CATEGORIES_FILE))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (line.trim().isEmpty()) continue;
+                String[] p = line.split(",");
+                categories.add(new Category(p[0], p[1], p[2]));
+            }
+        } catch (IOException e) {
+            System.out.println("Error loading categories");
+        }
+        return categories;
+    }
+
+    public static void saveCategories(ArrayList<Category> categories) {
+        try (PrintWriter writer = new PrintWriter(new FileWriter(CATEGORIES_FILE))) {
+            for (Category c : categories) {
+                writer.println(c.toFileLine());
+            }
+        } catch (IOException e) {
+            System.out.println("Error saving categories");
+        }
+    }
+
+    //  Orders
+    // Load all orders and their items from the file
+    public static ArrayList<Order> loadOrders() {
+        ArrayList<Order> orders = new ArrayList<>();
+        try (BufferedReader reader = new BufferedReader(new FileReader(ORDERS_FILE))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (line.trim().isEmpty()) continue;
+                String[] p = line.split(",");
+                ArrayList<OrderItem> items = new ArrayList<>();
+                for (String text : p[5].split(";")) {
+                    String[] f = text.split(":");
+                    items.add(new OrderItem(f[0],
+                            Integer.parseInt(f[1]),
+                            Double.parseDouble(f[2])));
+                }
+                orders.add(new Order(p[0], p[1], items, LocalDate.parse(p[2]), p[4]));
+            }
+        } catch (IOException e) {
+            System.out.println("Error loading orders");
+        }
+        return orders;
+    }
+
+    public static void saveOrders(ArrayList<Order> orders) {
+        try (PrintWriter writer = new PrintWriter(new FileWriter(ORDERS_FILE))) {
+            for (Order o : orders) {
+                writer.println(o.toFileLine());
+            }
+        } catch (IOException e) {
+            System.out.println("Error saving orders");
+        }
+    }
+
+    //  Cart (per customer)
+
+
+    public static Cart loadCart(String customerId) {
+        Cart cart = new Cart();
+        try (BufferedReader reader = new BufferedReader(new FileReader(CARTS_FILE))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] p = line.split(",", 2);
+                if (p[0].equals(customerId) && p.length == 2 && !p[1].isEmpty()) {
+                    for (String text : p[1].split(";")) {
+                        String[] f = text.split(":");
+                        cart.addItem(f[0], Integer.parseInt(f[1]));
+                    }
+                    break;
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("Error loading cart");
+        }
+        return cart;
+    }
+
+
+    public static void saveCart(String customerId, Cart cart) {
+        ArrayList<String> lines = new ArrayList<>();
+        // Keep carts of other customers
+        try (BufferedReader reader = new BufferedReader(new FileReader(CARTS_FILE))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (!line.trim().isEmpty() && !line.startsWith(customerId + ",")) {
+                    lines.add(line);
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("Error reading carts");
+        }
+        // Add the updated cart if it is not empty
+        if (!cart.isEmpty()) {
+            lines.add(customerId + "," + cart.toFileLine());
+        }
+        // Write all carts back to the file
+        try (PrintWriter writer = new PrintWriter(new FileWriter(CARTS_FILE))) {
+            for (String l : lines) {
+                writer.println(l);
+            }
+        } catch (IOException e) {
+            System.out.println("Error saving carts");
+        }
+    }
+
+    //  Helper methods
+    // Create the files if they do not exist
+    // Add a default admin if the users file is empty
+    public static void initFiles() {
+        String[] names = {USERS_FILE, PRODUCTS_FILE, CATEGORIES_FILE,
+                ORDERS_FILE, CARTS_FILE};
+        try {
+            for (String name : names) {
+                File f = new File(name);
+                if (!f.exists()) {
+                    f.createNewFile();
+                }
+            }
+            if (new File(USERS_FILE).length() == 0) {
+                ArrayList<User> users = new ArrayList<>();
+                users.add(new Admin("U001", "Admin", "admin@mail.com", "admin123"));
+                saveUsers(users);
+            }
+        } catch (IOException e) {
+            System.out.println("Error creating files");
+        }
+    }
+
+    // Find the highest order number, add one, and return a code like O008
+    public static String generateOrderCode() {
+        ArrayList<Order> orders = loadOrders();
+        int max = 0;
+        for (Order o : orders) {
+            int number = Integer.parseInt(o.getOrderCode().substring(1));
+            if (number > max) {
+                max = number;
+            }
+        }
+        return String.format("O%03d", max + 1);
+    }
+}
