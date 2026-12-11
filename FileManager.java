@@ -21,11 +21,14 @@ public class FileManager {
     // The first word decide which user type to create
     public static ArrayList<User> loadUsers() {
         ArrayList<User> users = new ArrayList<>();
+     // Read the file line by line
         try (BufferedReader reader = new BufferedReader(new FileReader(USERS_FILE))) {
             String line;
             while ((line = reader.readLine()) != null) {
                 if (line.trim().isEmpty()) continue;
+             // Split the line into separate values
                 String[] p = line.split(",");
+              // Check the user type and create the correct object
                 if (p[0].equals("ADMIN")) {
                     users.add(new Admin(p[1], p[2], p[3], p[4]));
                 } else if (p[0].equals("EMPLOYEE")) {
@@ -60,7 +63,9 @@ public class FileManager {
             String line;
             while ((line = reader.readLine()) != null) {
                 if (line.trim().isEmpty()) continue;
+              // Split product data
                 String[] p = line.split(",");
+              // Convert String values to their correct data types
                 products.add(new Product(p[0], p[1], p[2],
                         Double.parseDouble(p[3]),
                         Integer.parseInt(p[4]),
@@ -83,13 +88,14 @@ public class FileManager {
     }
 
     //  Categories
-
+// Load categories from the file
     public static ArrayList<Category> loadCategories() {
         ArrayList<Category> categories = new ArrayList<>();
         try (BufferedReader reader = new BufferedReader(new FileReader(CATEGORIES_FILE))) {
             String line;
             while ((line = reader.readLine()) != null) {
                 if (line.trim().isEmpty()) continue;
+             // Separate category information
                 String[] p = line.split(",");
                 categories.add(new Category(p[0], p[1], p[2]));
             }
@@ -98,7 +104,7 @@ public class FileManager {
         }
         return categories;
     }
-
+// Save all categories to the file
     public static void saveCategories(ArrayList<Category> categories) {
         try (PrintWriter writer = new PrintWriter(new FileWriter(CATEGORIES_FILE))) {
             for (Category c : categories) {
@@ -117,14 +123,18 @@ public class FileManager {
             String line;
             while ((line = reader.readLine()) != null) {
                 if (line.trim().isEmpty()) continue;
+              // Split the order information
                 String[] p = line.split(",");
                 ArrayList<OrderItem> items = new ArrayList<>();
+             // Read each item inside the order
                 for (String text : p[5].split(";")) {
                     String[] f = text.split(":");
+                 // Create an OrderItem object for each item
                     items.add(new OrderItem(f[0],
                             Integer.parseInt(f[1]),
                             Double.parseDouble(f[2])));
                 }
+             // Create the order and add it to the list
                 orders.add(new Order(p[0], p[1], items, LocalDate.parse(p[2]), p[4]));
             }
         } catch (IOException e) {
@@ -132,7 +142,7 @@ public class FileManager {
         }
         return orders;
     }
-
+ // Save all orders to the file
     public static void saveOrders(ArrayList<Order> orders) {
         try (PrintWriter writer = new PrintWriter(new FileWriter(ORDERS_FILE))) {
             for (Order o : orders) {
@@ -144,15 +154,18 @@ public class FileManager {
     }
 
     //  Cart (per customer)
-
+// Load the cart of a specific customer
 
     public static Cart loadCart(String customerId) {
         Cart cart = new Cart();
         try (BufferedReader reader = new BufferedReader(new FileReader(CARTS_FILE))) {
             String line;
             while ((line = reader.readLine()) != null) {
+             // Split only at the first comma
                 String[] p = line.split(",", 2);
+             // Check if this cart belongs to the requested customer
                 if (p[0].equals(customerId) && p.length == 2 && !p[1].isEmpty()) {
+                 // Read all items in the customer's cart
                     for (String text : p[1].split(";")) {
                         String[] f = text.split(":");
                         cart.addItem(f[0], Integer.parseInt(f[1]));
@@ -166,7 +179,7 @@ public class FileManager {
         return cart;
     }
 
-
+ // Save or update a customer's cart
     public static void saveCart(String customerId, Cart cart) {
         ArrayList<String> lines = new ArrayList<>();
         // Keep carts of other customers
@@ -201,12 +214,14 @@ public class FileManager {
         String[] names = {USERS_FILE, PRODUCTS_FILE, CATEGORIES_FILE,
                 ORDERS_FILE, CARTS_FILE};
         try {
+          // Save or update a customer's cart
             for (String name : names) {
                 File f = new File(name);
                 if (!f.exists()) {
                     f.createNewFile();
                 }
             }
+         // Add the default admin only if the file is empty
             if (new File(USERS_FILE).length() == 0) {
                 ArrayList<User> users = new ArrayList<>();
                 users.add(new Admin("U001", "Admin", "admin@mail.com", "admin123"));
@@ -221,12 +236,14 @@ public class FileManager {
     public static String generateOrderCode() {
         ArrayList<Order> orders = loadOrders();
         int max = 0;
+     // Find the largest existing order number
         for (Order o : orders) {
             int number = Integer.parseInt(o.getOrderCode().substring(1));
             if (number > max) {
                 max = number;
             }
         }
+     // Return the next order code with 3 digits
         return String.format("O%03d", max + 1);
     }
 }
