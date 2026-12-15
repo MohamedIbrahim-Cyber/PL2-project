@@ -18,6 +18,7 @@ package src.project;
     @Override
     public void openDashboard(){//This gui is not my job btw I dont care who makes it this shit is NOT gonna be me haha
 
+        new DashboardFrame(this).setVisible(true);
         }
         //Wow time flies by so quickly, gotta say I'm so proud of me
     public boolean addUser(User user){
@@ -397,4 +398,4 @@ package src.project;
         }
         return listedProducts;
     }
-}
+    }
