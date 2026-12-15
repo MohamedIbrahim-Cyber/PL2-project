@@ -1,0 +1,5 @@
+P1,Laptop,Gaming laptop 15 inch,15000.0,10,C1
+P2,Headphones,Wireless over ear headphones,1200.0,25,C1
+P3,Java Book,Programming 2 reference book,350.0,4,C2
+P4,Desk Lamp,LED lamp for study desk,220.0,18,C3
+P5,Mouse,Wireless mouse,300.0,3,C1
