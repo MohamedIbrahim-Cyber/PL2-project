@@ -258,7 +258,8 @@ public ArrayList<Order> viewMyOrders() {
 //===============================================
 @Override
      public  void openDashboard(){
-     //todo
+     // the customer dashboard: products, cart and this customer's orders
+     new DashboardFrame(this).setVisible(true);
      }
      
      
