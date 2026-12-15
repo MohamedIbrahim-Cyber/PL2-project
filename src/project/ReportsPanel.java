@@ -19,7 +19,7 @@ import javax.swing.table.DefaultTableModel;
  * Reports tab, admin only. It calls calculateTotalSales, getOrdersByDate,
  * getLowStockProducts and getMostOrderedProducts from the Admin class.
  */
-public class ReportsPanel extends JPanel {
+public class ReportsPanel extends JPanel implements Reloadable {
 
     private static final long serialVersionUID = 1L;
 
@@ -57,6 +57,15 @@ public class ReportsPanel extends JPanel {
         add(new JScrollPane(table), BorderLayout.CENTER);
         summary.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 8, 8, 8));
         add(summary, BorderLayout.SOUTH);
+
+        // show a number as soon as the tab opens instead of an empty table
+        showSalesTotal();
+    }
+
+    /** Called when the user switches to this tab, so the totals follow the latest orders. */
+    @Override
+    public void reload() {
+        showSalesTotal();
     }
 
     private JPanel buildControls() {
