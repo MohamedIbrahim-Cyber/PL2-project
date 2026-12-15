@@ -7,9 +7,15 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 
+/**
+ * The old console demo (categories, cart, order item). It is NOT the entry point:
+ * src.project.Main starts the GUI. Run this one with
+ *
+ *     java -cp build src.project.Main --demo
+ */
 public class Mavenproject1 {
 
-    public static void main(String[] args) {
+    public static void runDemo() {
 
         Category category = new Category(
             "C1", "Electronics", "Electronic products"
