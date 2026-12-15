@@ -21,7 +21,7 @@ import javax.swing.table.DefaultTableModel;
  * Admin:    read-only list, filtered with getOrdersByStatus.
  * Customer: only their own orders (viewMyOrders).
  */
-public class OrdersPanel extends JPanel {
+public class OrdersPanel extends JPanel implements Reloadable {
 
     private static final long serialVersionUID = 1L;
 
@@ -55,6 +55,8 @@ public class OrdersPanel extends JPanel {
         add(new JScrollPane(table), BorderLayout.CENTER);
         if (canChangeStatus) {
             add(buildActions(), BorderLayout.SOUTH);
+        } else if (user instanceof Customer && Authorization.can("CANCEL_ORDER")) {
+            add(buildCustomerActions(), BorderLayout.SOUTH);
         }
         refresh();
     }
@@ -95,6 +97,44 @@ public class OrdersPanel extends JPanel {
         bar.add(deliveredButton);
         bar.add(cancelButton);
         return bar;
+    }
+
+    /** The bar a customer gets: cancel one of their own orders (Customer.cancelOrder). */
+    private JPanel buildCustomerActions() {
+        JPanel bar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
+        bar.setBorder(javax.swing.BorderFactory.createTitledBorder("Your order"));
+        JButton cancelButton = new JButton("Cancel my order");
+        cancelButton.addActionListener(e -> cancelMyOrder());
+        bar.add(cancelButton);
+        bar.add(new JLabel("A delivered order cannot be cancelled."));
+        return bar;
+    }
+
+    private void cancelMyOrder() {
+        int row = table.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Pick an order from the table first.",
+                    "Orders", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        String code = String.valueOf(model.getValueAt(row, 0));
+        int answer = JOptionPane.showConfirmDialog(this,
+                "Cancel order " + code + "?", "Confirm", JOptionPane.YES_NO_OPTION);
+        if (answer != JOptionPane.YES_OPTION) {
+            return;
+        }
+        if (!((Customer) user).cancelOrder(code)) {
+            JOptionPane.showMessageDialog(this,
+                    "Order " + code + " was not cancelled: it is already delivered or cancelled.",
+                    "Orders", JOptionPane.WARNING_MESSAGE);
+        }
+        refresh();
+    }
+
+    /** Called when the user switches to this tab, so an order placed in the Cart tab shows up. */
+    @Override
+    public void reload() {
+        refresh();
     }
 
     private String selectedStatus() {
@@ -207,8 +247,9 @@ public class OrdersPanel extends JPanel {
         }
 
         if (!done) {
-            JOptionPane.showMessageDialog(this, "Order " + code + " was not found.",
-                    "Orders", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this,
+                    "Order " + code + " was not changed: it was not found, or it is already delivered.",
+                    "Orders", JOptionPane.WARNING_MESSAGE);
         }
         refresh();
     }
