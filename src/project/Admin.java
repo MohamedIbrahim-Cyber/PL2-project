@@ -1,3 +1,4 @@
+package src.project;
     import java.time.LocalDate;
     import java.util.ArrayList;
 //Author: Yassin, or Yasso, or the best programmer to have ever graced god's earth with his phenomenal code, whichever works really
@@ -11,8 +12,9 @@
         return "ADMIN";
     }
     @Override
-    public String toFileLine() {return "ADMIN," + userId + "," + name + "," + email + "," + "";
-        }
+    public String toFileLine() {
+        return "ADMIN," + userId + "," + name + "," + email + "," + getPassword();
+    }
     @Override
     public void openDashboard(){//This gui is not my job btw I dont care who makes it this shit is NOT gonna be me haha
 
