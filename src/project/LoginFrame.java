@@ -29,7 +29,7 @@ public class LoginFrame extends JFrame {
     public LoginFrame() {
         setTitle("PL2 Store - Login");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(440, 280);
+        setSize(520, 320);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
 
@@ -63,7 +63,12 @@ public class LoginFrame extends JFrame {
 
         JPanel south = new JPanel(new BorderLayout());
         south.add(loginButton, BorderLayout.NORTH);
-        JLabel hint = new JLabel("First run admin: admin@mail.com / admin123", SwingConstants.CENTER);
+        // The three accounts the program writes on its first run, so nobody has to guess
+        JLabel hint = new JLabel("<html><div style='text-align:center;'>"
+                + "Admin: admin@mail.com / admin123<br>"
+                + "Employee: yassin@mail.com / emp123<br>"
+                + "Customer: sara@mail.com / pass123</div></html>",
+                SwingConstants.CENTER);
         hint.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 4, 10, 4));
         south.add(hint, BorderLayout.SOUTH);
         add(south, BorderLayout.SOUTH);
