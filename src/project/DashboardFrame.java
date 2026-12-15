@@ -1,6 +1,7 @@
 package src.project;
 
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.FlowLayout;
 import javax.swing.JButton;
 import javax.swing.JFrame;
@@ -13,7 +14,7 @@ import javax.swing.JTabbedPane;
  * which reads the role of the current user:
  *   admin    -> Products, Orders, Users, Reports
  *   employee -> Products (view only), Orders (can change status)
- *   customer -> Products (view only), Orders (own orders only)
+ *   customer -> Products (add to cart), Cart, Orders (own orders only)
  */
 public class DashboardFrame extends JFrame {
 
@@ -26,8 +27,11 @@ public class DashboardFrame extends JFrame {
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
 
-        JTabbedPane tabs = new JTabbedPane();
+        final JTabbedPane tabs = new JTabbedPane();
         tabs.addTab("Products", new ProductsPanel(user));
+        if (Authorization.can("USE_CART")) {
+            tabs.addTab("Cart", new CartPanel((Customer) user));
+        }
         if (Authorization.can("VIEW_ORDERS") || Authorization.can("VIEW_MY_ORDERS")) {
             tabs.addTab("Orders", new OrdersPanel(user));
         }
@@ -37,6 +41,13 @@ public class DashboardFrame extends JFrame {
         if (Authorization.can("VIEW_REPORTS")) {
             tabs.addTab("Reports", new ReportsPanel((Admin) user));
         }
+        // refresh the tab that is opened, so a change made in one tab shows up in the others
+        tabs.addChangeListener(e -> {
+            Component open = tabs.getSelectedComponent();
+            if (open instanceof Reloadable) {
+                ((Reloadable) open).reload();
+            }
+        });
         add(tabs, BorderLayout.CENTER);
 
         JPanel top = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 6));
