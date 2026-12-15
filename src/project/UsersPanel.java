@@ -21,7 +21,7 @@ import javax.swing.table.DefaultTableModel;
  * Users tab, admin only. It calls addUser, updateUser, deleteUser, listUsers,
  * searchUserById and searchUserByName from the Admin class.
  */
-public class UsersPanel extends JPanel {
+public class UsersPanel extends JPanel implements Reloadable {
 
     private static final long serialVersionUID = 1L;
 
@@ -141,6 +141,12 @@ public class UsersPanel extends JPanel {
         g.gridx = 5;
         form.add(clearButton, g);
         return form;
+    }
+
+    /** Called when the user switches to this tab, so a new user shows up. */
+    @Override
+    public void reload() {
+        refresh();
     }
 
     private void refresh() {
