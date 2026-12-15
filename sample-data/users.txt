@@ -1,0 +1,4 @@
+ADMIN,U001,Admin,admin@mail.com,admin123
+EMPLOYEE,U002,Yassin Faramawi,yassin@mail.com,emp123
+CUSTOMER,U100,Sara Ahmed,sara@mail.com,pass123,01001234567,Giza
+CUSTOMER,U101,Omar Khaled,omar@mail.com,pass123,01112345678,Cairo
