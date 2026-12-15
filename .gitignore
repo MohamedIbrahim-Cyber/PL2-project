@@ -1,12 +1,13 @@
-# Data files the program writes next to the project when it runs
-/users.txt
-/products.txt
-/categories.txt
-/orders.txt
-/carts.txt
+# The data folder the program writes: created and filled on the first run
+data/
 
-# Build output
-/build/
-/out/
+# Compiled classes
+build/
+out/
+bin/
 *.class
-nbproject/private/
+
+# Editor and OS files
+.idea/
+*.iml
+.DS_Store
