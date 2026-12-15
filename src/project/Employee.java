@@ -30,7 +30,7 @@ public class  Employee extends User
     @Override 
     public void openDashboard()
     {
-        // TODO: open Employee_Dashboard GUI once implemented
+        new DashboardFrame(this).setVisible(true);
     }
     
     public ArrayList<Order> listOrders()
@@ -90,7 +90,34 @@ public class  Employee extends User
     
     public boolean cancelOrder(String orderCode)
     {
-        return changeStatus(orderCode,Order.CANCELED);
+        ArrayList<Order> orders=FileManager.loadOrders();
+        for(Order ord:orders)
+        {
+            if(ord.getOrderCode().equals(orderCode))
+            {
+                //a delivered order cannot be cancelled any more
+                if(!ord.isCancellable())
+                    return false;
+                //the quantity left the stock when the order was placed, so put it back
+                ArrayList<Product> products=FileManager.loadProducts();
+                for(OrderItem item:ord.getItems())
+                {
+                    for(Product p:products)
+                    {
+                        if(p.getProductCode().equals(item.getProductCode()))
+                        {
+                            p.increaseQuantity(item.getQuantity());
+                            break;
+                        }
+                    }
+                }
+                FileManager.saveProducts(products);
+                ord.setStatus(Order.CANCELED);
+                FileManager.saveOrders(orders);
+                return true;
+            }
+        }
+        return false;
     }
     
  
