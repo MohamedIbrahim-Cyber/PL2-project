@@ -23,7 +23,7 @@ import javax.swing.table.DefaultTableModel;
  * updates and deletes them, because those methods (addProduct, updateProduct,
  * deleteProduct, updateStock) live in the Admin class.
  */
-public class ProductsPanel extends JPanel {
+public class ProductsPanel extends JPanel implements Reloadable {
 
     private static final long serialVersionUID = 1L;
 
@@ -42,6 +42,9 @@ public class ProductsPanel extends JPanel {
     private final JTextField qtyField = new JTextField(5);
     private final JComboBox<String> categoryBox = new JComboBox<>();
     private ArrayList<Category> categories = new ArrayList<>();
+
+    // Used only for a customer: how many of the selected product to put in the cart.
+    private final JTextField cartQuantityField = new JTextField(4);
 
     public ProductsPanel(User user) {
         this.user = user;
@@ -65,6 +68,8 @@ public class ProductsPanel extends JPanel {
         add(new JScrollPane(table), BorderLayout.CENTER);
         if (editable) {
             add(buildForm(), BorderLayout.SOUTH);
+        } else if (user instanceof Customer) {
+            add(buildCustomerBar(), BorderLayout.SOUTH);
         }
         refresh();
     }
@@ -147,6 +152,48 @@ public class ProductsPanel extends JPanel {
         g.gridx = 6;
         form.add(clearButton, g);
         return form;
+    }
+
+    /** The bar a customer gets: pick a product in the table, say how many, add it to the cart. */
+    private JPanel buildCustomerBar() {
+        JPanel bar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
+        bar.setBorder(javax.swing.BorderFactory.createTitledBorder("Add to cart"));
+        bar.add(new JLabel("Quantity:"));
+        bar.add(cartQuantityField);
+        JButton addButton = new JButton("Add to cart");
+        addButton.addActionListener(e -> addToCart());
+        bar.add(addButton);
+        bar.add(new JLabel("Pick a product in the table first."));
+        return bar;
+    }
+
+    private void addToCart() {
+        int row = table.getSelectedRow();
+        if (row < 0) {
+            warn("Pick a product in the table first.");
+            return;
+        }
+        String code = String.valueOf(model.getValueAt(row, 0));
+        try {
+            int quantity = Integer.parseInt(cartQuantityField.getText().trim());
+            if (((Customer) user).addToCart(code, quantity)) {
+                cartQuantityField.setText("");
+                JOptionPane.showMessageDialog(this,
+                        quantity + " x " + code + " added to the cart. Open the Cart tab to order.",
+                        "Add to cart", JOptionPane.INFORMATION_MESSAGE);
+            } else {
+                warn("Not added. The quantity must be more than 0 and the stock must cover "
+                        + "what is already in the cart.");
+            }
+        } catch (NumberFormatException ex) {
+            warn("Quantity must be a whole number.");
+        }
+    }
+
+    /** Called when the user switches to this tab, so a stock change from an order shows up. */
+    @Override
+    public void reload() {
+        refresh();
     }
 
     /** Loads the categories into the combo box (admin only) and shows every product. */
