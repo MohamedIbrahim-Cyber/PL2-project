@@ -16,7 +16,8 @@ public Customer(String userId, String name, String email, String password, Strin
 super(userId,name,email,password);
 this.address=address;
 this.phone=phone;
- cart=new Cart();
+ // load the cart saved for this customer, an empty one if there is none
+ cart=FileManager.loadCart(userId);
 }
 //======================================
 //setters and getters
@@ -57,7 +58,7 @@ public ArrayList<Product> searchProduct(String name){
     ArrayList<Product> found=new ArrayList<Product>();
     ArrayList<Product> products = FileManager.loadProducts();
     for (Product p : products) {
-        if (p.getName().equals(name)) {
+        if (p.getName().toLowerCase().contains(name.toLowerCase())) {
            found.add(p);
         }
     }
@@ -175,6 +176,17 @@ public Order placeOrder() {
     orders.add(order);
     //save it
     FileManager.saveOrders(orders);
+//take the ordered quantity out of the stock, the order owns it now
+    ArrayList<Product> products = FileManager.loadProducts();
+    for (OrderItem item : orderItems) {
+        for (Product p : products) {
+            if (p.getProductCode().equals(item.getProductCode())) {
+                p.decreaseQuantity(item.getQuantity());
+                break;
+            }
+        }
+    }
+    FileManager.saveProducts(products);
     // clear cart
     cart.clear();
     //save it
@@ -199,7 +211,9 @@ public boolean cancelOrder(String orderCode) {
       if (!order.isCancellable()) return false;
 //=================================================
   //if it is confirmed by employee
-            if (order.getStatus().equals(Order.CONFIRMED)) {
+            // the quantity left the stock when the order was placed, so put it back
+            // for a pending order as well as a confirmed one
+            {
                 // getarray of products=> to inc quantity of item in stock that has been removed from customer order 
                 ArrayList<Product> products = FileManager.loadProducts();
  //=======================================================               
