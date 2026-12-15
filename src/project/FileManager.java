@@ -27,13 +27,18 @@ public class FileManager {
             while ((line = reader.readLine()) != null) {
                 if (line.trim().isEmpty()) continue;
              // Split the line into separate values
-                String[] p = line.split(",");
+                String[] p = line.split(",", -1);
+              // A short line cannot be read, so skip it instead of crashing
+                if (p.length < 5) {
+                    System.out.println("Skipping bad line in " + USERS_FILE + ": " + line);
+                    continue;
+                }
               // Check the user type and create the correct object
                 if (p[0].equals("ADMIN")) {
                     users.add(new Admin(p[1], p[2], p[3], p[4]));
                 } else if (p[0].equals("EMPLOYEE")) {
                     users.add(new Employee(p[1], p[2], p[3], p[4]));
-                } else if (p[0].equals("CUSTOMER")) {
+                } else if (p[0].equals("CUSTOMER") && p.length >= 7) {
                     users.add(new Customer(p[1], p[2], p[3], p[4], p[5], p[6]));
                 }
             }
@@ -64,12 +69,21 @@ public class FileManager {
             while ((line = reader.readLine()) != null) {
                 if (line.trim().isEmpty()) continue;
               // Split product data
-                String[] p = line.split(",");
+                String[] p = line.split(",", -1);
+              // A short line cannot be read, so skip it instead of crashing
+                if (p.length < 6) {
+                    System.out.println("Skipping bad line in " + PRODUCTS_FILE + ": " + line);
+                    continue;
+                }
               // Convert String values to their correct data types
-                products.add(new Product(p[0], p[1], p[2],
-                        Double.parseDouble(p[3]),
-                        Integer.parseInt(p[4]),
-                        p[5]));
+                try {
+                    products.add(new Product(p[0], p[1], p[2],
+                            Double.parseDouble(p[3]),
+                            Integer.parseInt(p[4]),
+                            p[5]));
+                } catch (RuntimeException ex) {
+                    System.out.println("Skipping bad line in " + PRODUCTS_FILE + ": " + line);
+                }
             }
         } catch (IOException e) {
             System.out.println("Error loading products");
@@ -96,7 +110,12 @@ public class FileManager {
             while ((line = reader.readLine()) != null) {
                 if (line.trim().isEmpty()) continue;
              // Separate category information
-                String[] p = line.split(",");
+                String[] p = line.split(",", -1);
+             // A short line cannot be read, so skip it instead of crashing
+                if (p.length < 3) {
+                    System.out.println("Skipping bad line in " + CATEGORIES_FILE + ": " + line);
+                    continue;
+                }
                 categories.add(new Category(p[0], p[1], p[2]));
             }
         } catch (IOException e) {
@@ -124,18 +143,32 @@ public class FileManager {
             while ((line = reader.readLine()) != null) {
                 if (line.trim().isEmpty()) continue;
               // Split the order information
-                String[] p = line.split(",");
-                ArrayList<OrderItem> items = new ArrayList<>();
-             // Read each item inside the order
-                for (String text : p[5].split(";")) {
-                    String[] f = text.split(":");
-                 // Create an OrderItem object for each item
-                    items.add(new OrderItem(f[0],
-                            Integer.parseInt(f[1]),
-                            Double.parseDouble(f[2])));
+                String[] p = line.split(",", -1);
+             // A short line cannot be read, so skip it instead of crashing
+                if (p.length < 6) {
+                    System.out.println("Skipping bad line in " + ORDERS_FILE + ": " + line);
+                    continue;
                 }
-             // Create the order and add it to the list
-                orders.add(new Order(p[0], p[1], items, LocalDate.parse(p[2]), p[4]));
+                ArrayList<OrderItem> items = new ArrayList<>();
+                try {
+                 // Read each item inside the order
+                    for (String text : p[5].split(";")) {
+                        if (text.trim().isEmpty()) continue;
+                        String[] f = text.split(":", -1);
+                        if (f.length < 3) {
+                            System.out.println("Skipping bad item in " + ORDERS_FILE + ": " + text);
+                            continue;
+                        }
+                     // Create an OrderItem object for each item
+                        items.add(new OrderItem(f[0],
+                                Integer.parseInt(f[1]),
+                                Double.parseDouble(f[2])));
+                    }
+                 // Create the order and add it to the list
+                    orders.add(new Order(p[0], p[1], items, LocalDate.parse(p[2]), p[4]));
+                } catch (RuntimeException ex) {
+                    System.out.println("Skipping bad line in " + ORDERS_FILE + ": " + line);
+                }
             }
         } catch (IOException e) {
             System.out.println("Error loading orders");
@@ -167,7 +200,9 @@ public class FileManager {
                 if (p[0].equals(customerId) && p.length == 2 && !p[1].isEmpty()) {
                  // Read all items in the customer's cart
                     for (String text : p[1].split(";")) {
-                        String[] f = text.split(":");
+                        if (text.trim().isEmpty()) continue;
+                        String[] f = text.split(":", -1);
+                        if (f.length < 2) continue;
                         cart.addItem(f[0], Integer.parseInt(f[1]));
                     }
                     break;
