@@ -1,7 +1,7 @@
 package src.project;
     import java.time.LocalDate;
     import java.util.ArrayList;
-//Author: Yassin, or Yasso, or the best programmer to have ever graced god's earth with his phenomenal code, whichever works really
+//Author: Yassin
     public class Admin extends User{
         //first stage, baby! the bare bones of things
     public Admin (String userId,String name,String email, String password){
@@ -16,7 +16,7 @@ package src.project;
         return "ADMIN," + userId + "," + name + "," + email + "," + getPassword();
     }
     @Override
-    public void openDashboard(){//This gui is not my job btw I dont care who makes it this shit is NOT gonna be me haha
+    public void openDashboard(){
 
         new DashboardFrame(this).setVisible(true);
         }
@@ -34,7 +34,7 @@ package src.project;
         users.add(user);
         FileManager.saveUsers(users);
         return true;
-    } //it feels so horrible to use FileManager when the class hasnt been made yet, you better make it quick people, these error messages are obnoxious to read
+    } 
     public boolean updateUser(String userId, String name, String email, String password)
     {
         ArrayList<User> users = FileManager.loadUsers();
@@ -94,8 +94,6 @@ package src.project;
         }
         return returnedUsers;
     }
-    //Ya know, the more I look at it the more I go "damn yasso, your code is so goregous"
-    //If this mess ever gets put on a CV I better get paid by the SECOND
     public boolean addCategory(Category c){
         if(c == null){return false;}
         ArrayList<Category> Categories = FileManager.loadCategories();
@@ -160,7 +158,7 @@ package src.project;
         }
         return ReturnedCats;
     }
-    //product management because I'm so goated, its currently 3:24 AM btw you guys better appreciate my effort
+    
     public boolean addProduct(Product p){
         if (p == null){return false;}
         ArrayList<Category> Cats = FileManager.loadCategories();
@@ -298,7 +296,7 @@ package src.project;
         }
         return lowStock;
     }
-    //Reports and stuff, oh my god you guys actually made me carry the HEAVIEST burden alone AGFAIN? YOU GUYS GOTTA DIE I SWEAR
+    
     public ArrayList<Order> getOrdersByDate(LocalDate from, LocalDate to){
         if(from == null || to == null  || from.isAfter(to)){return new ArrayList<>();}
         ArrayList<Order> orders = FileManager.loadOrders();
